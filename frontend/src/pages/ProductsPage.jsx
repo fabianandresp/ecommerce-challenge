@@ -47,10 +47,37 @@ export default function ProductsPage() {
   const [importDialogOpen, setImportDialogOpen] = useState(false);
 
   useEffect(() => {
-    loadProducts();
+    let active = true;
+
+    async function fetchInitialProducts() {
+      try {
+        const data = await getProducts();
+
+        if (active) {
+          setProducts(data);
+        }
+      } catch (requestError) {
+        if (active) {
+          setError(
+            requestError?.message ||
+              "Products could not be loaded.",
+          );
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    fetchInitialProducts();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
-  async function loadProducts(searchQuery = query) {
+  async function loadProducts(searchQuery = "") {
     try {
       setLoading(true);
       setError("");
@@ -100,7 +127,7 @@ export default function ProductsPage() {
     }
 
     handleCloseProductDialog();
-    await loadProducts();
+    await loadProducts(query);
   }
 
   function handleImport() {
@@ -116,7 +143,7 @@ export default function ProductsPage() {
       `${result.imported} products imported. ${result.failed} rows failed.`,
     );
 
-    await loadProducts();
+    await loadProducts(query);
   }
 
   function handleDelete(product) {
@@ -148,7 +175,7 @@ export default function ProductsPage() {
       setDeleteDialogOpen(false);
       setProductToDelete(null);
 
-      await loadProducts();
+      await loadProducts(query);
     } catch (requestError) {
       setError(
         requestError?.message ||
@@ -177,7 +204,7 @@ export default function ProductsPage() {
     );
 
     handleClosePurchaseDialog();
-    await loadProducts();
+    await loadProducts(query);
   }
 
   return (
@@ -271,12 +298,15 @@ export default function ProductsPage() {
         />
       )}
 
-      <ProductFormDialog
-        open={productDialogOpen}
-        product={selectedProduct}
-        onClose={handleCloseProductDialog}
-        onSubmit={handleSaveProduct}
-      />
+      {productDialogOpen && (
+        <ProductFormDialog
+          key={selectedProduct?.id ?? "new-product"}
+          open={productDialogOpen}
+          product={selectedProduct}
+          onClose={handleCloseProductDialog}
+          onSubmit={handleSaveProduct}
+        />
+      )}
 
       <ConfirmDialog
         open={deleteDialogOpen}
@@ -292,12 +322,15 @@ export default function ProductsPage() {
         onClose={handleCloseDeleteDialog}
       />
 
-      <PurchaseDialog
-        open={purchaseDialogOpen}
-        product={productToPurchase}
-        onClose={handleClosePurchaseDialog}
-        onPurchase={handleConfirmPurchase}
-      />
+      {purchaseDialogOpen && productToPurchase && (
+        <PurchaseDialog
+          key={`${productToPurchase.id}-${purchaseDialogOpen}`}
+          open={purchaseDialogOpen}
+          product={productToPurchase}
+          onClose={handleClosePurchaseDialog}
+          onPurchase={handleConfirmPurchase}
+        />
+      )}
 
       <ImportProductsDialog
         open={importDialogOpen}

@@ -8,9 +8,9 @@ import {
   Grid,
   TextField,
 } from "@mui/material";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-const initialForm = {
+const emptyForm = {
   name: "",
   sku: "",
   description: "",
@@ -20,35 +20,33 @@ const initialForm = {
   weightKg: "",
 };
 
+function createInitialForm(product) {
+  if (!product) {
+    return { ...emptyForm };
+  }
+
+  return {
+    name: product.name ?? "",
+    sku: product.sku ?? "",
+    description: product.description ?? "",
+    category: product.category ?? "",
+    price: product.price ?? "",
+    stock: product.stock ?? "",
+    weightKg: product.weightKg ?? "",
+  };
+}
+
 export default function ProductFormDialog({
   open,
   product,
   onClose,
   onSubmit,
 }) {
-  const [form, setForm] = useState(initialForm);
+  const [form, setForm] = useState(() => createInitialForm(product));
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
   const editing = Boolean(product);
-
-  useEffect(() => {
-    if (product) {
-      setForm({
-        name: product.name ?? "",
-        sku: product.sku ?? "",
-        description: product.description ?? "",
-        category: product.category ?? "",
-        price: product.price ?? "",
-        stock: product.stock ?? "",
-        weightKg: product.weightKg ?? "",
-      });
-    } else {
-      setForm(initialForm);
-    }
-
-    setError("");
-  }, [product, open]);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -76,7 +74,10 @@ export default function ProductFormDialog({
         weightKg: Number(form.weightKg),
       });
     } catch (submitError) {
-      setError(submitError.message);
+      setError(
+        submitError?.message ||
+          "The product could not be saved.",
+      );
     } finally {
       setSaving(false);
     }

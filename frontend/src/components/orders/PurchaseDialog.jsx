@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import {
   Alert,
   Button,
@@ -10,6 +9,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import { useState } from "react";
 
 export default function PurchaseDialog({
   open,
@@ -20,13 +20,6 @@ export default function PurchaseDialog({
   const [quantity, setQuantity] = useState("1");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (open) {
-      setQuantity("1");
-      setError("");
-    }
-  }, [open, product]);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -107,6 +100,10 @@ export default function PurchaseDialog({
               <Typography color="text.secondary">
                 Unit price: ${Number(product.price).toFixed(2)}
               </Typography>
+
+              <Typography variant="body2" color="text.secondary">
+                Payment is simulated for this challenge.
+              </Typography>
             </Stack>
 
             <TextField
@@ -144,7 +141,7 @@ export default function PurchaseDialog({
           color="success"
           disabled={submitting || !product}
         >
-          {submitting ? "Processing..." : "Purchase"}
+          {submitting ? "Processing..." : "Confirm Purchase"}
         </Button>
       </DialogActions>
     </Dialog>
