@@ -1,24 +1,27 @@
 # E-Commerce Challenge
 
-Enterprise-grade e-commerce application built with **Go** and **React**.
+![Dashboard](assets/dashboard.png)
 
-![Go](https://img.shields.io/badge/Go-1.24-00ADD8?logo=go)
+Full-stack e-commerce application built with **Go** and **React**, following a layered architecture.
+
+![Go](https://img.shields.io/badge/Go-1.25-00ADD8?logo=go)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)
 ![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite)
 ![Material UI](https://img.shields.io/badge/MUI-7-007FFF?logo=mui)
+![Docker](https://img.shields.io/badge/Docker-Enabled-2496ED?logo=docker)
 
 ---
 
-## Overview
+# Overview
 
-This project implements an enterprise-style e-commerce application that allows users to:
+This project implements a simple e-commerce application that allows users to:
 
 - Manage products
 - Search products
 - Import products from CSV
 - Purchase products using a simulated payment provider
 
-The project follows a layered architecture to keep responsibilities separated and the codebase maintainable.
+The solution was designed following a layered architecture with clear separation of responsibilities.
 
 ---
 
@@ -27,10 +30,11 @@ The project follows a layered architecture to keep responsibilities separated an
 ## Backend
 
 - REST API built with Go
-- SQLite local database
+- SQLite database
 - Product CRUD
 - Product Search
 - CSV Product Import
+- Row-by-row validation
 - Simulated Payment Provider
 - Purchase Workflow
 - Order Creation
@@ -56,7 +60,7 @@ The project follows a layered architecture to keep responsibilities separated an
 
 ## Dashboard
 
-Displays the product summary, search functionality, and product catalog.
+Displays product metrics, search functionality and the product catalog.
 
 ![Dashboard](assets/dashboard.png)
 
@@ -64,7 +68,7 @@ Displays the product summary, search functionality, and product catalog.
 
 ## Create / Edit Product
 
-Create new products or update existing ones.
+Create or update products.
 
 ![Product Form](assets/product-form.png)
 
@@ -72,7 +76,7 @@ Create new products or update existing ones.
 
 ## Purchase Product
 
-Purchase products through a simulated payment workflow.
+Purchase products using the simulated payment provider.
 
 ![Purchase](assets/purchase.png)
 
@@ -80,7 +84,7 @@ Purchase products through a simulated payment workflow.
 
 ## CSV Import
 
-Import products from CSV and receive a complete validation summary.
+Import products from CSV with row-level validation.
 
 ![CSV Import](assets/import-products.png)
 
@@ -88,25 +92,23 @@ Import products from CSV and receive a complete validation summary.
 
 # Architecture
 
-The backend follows a layered architecture.
-
 ```text
 HTTP Request
       │
       ▼
- Handler
+   Handler
       │
       ▼
- Service
+   Service
       │
       ▼
-Repository
+ Repository
       │
       ▼
- SQLite
+   SQLite
 ```
 
-Each module is organized into:
+Each domain is organized into:
 
 - Handler
 - Service
@@ -115,8 +117,6 @@ Each module is organized into:
 - Mapper
 - Validator
 - Model
-
-This separation improves maintainability, readability, and testability.
 
 ---
 
@@ -133,15 +133,12 @@ ecommerce-challenge/
 │   │   ├── payment/
 │   │   ├── product/
 │   │   └── shared/
-│   └── requests/
+│   ├── requests/
+│   └── .env.example
 │
 ├── frontend/
-│   ├── src/
-│   │   ├── api/
-│   │   ├── components/
-│   │   ├── layouts/
-│   │   ├── pages/
-│   │   └── styles/
+│   ├── public/
+│   └── src/
 │
 ├── assets/
 │
@@ -154,10 +151,10 @@ ecommerce-challenge/
 
 # CSV Import
 
-Expected CSV columns:
+Expected CSV format:
 
 | Column | Type |
-|----------|------|
+|---------|------|
 | name | string |
 | sku | string |
 | description | string |
@@ -168,29 +165,28 @@ Expected CSV columns:
 
 Each row is validated independently.
 
-A validation error in one row **does not** stop the import process.
+An invalid row does **not** stop the import process.
 
 The API returns:
 
-- Total rows processed
-- Successfully imported rows
+- Imported rows
 - Failed rows
-- Validation errors by row
+- Validation errors
 
 ---
 
 # Purchase Flow
 
-The purchase process performs the following operations:
+The purchase process performs the following steps:
 
-1. Validate product existence
-2. Validate stock availability
+1. Validate product exists
+2. Validate available stock
 3. Simulate payment
 4. Create order
 5. Update inventory
 6. Return purchase confirmation
 
-The payment provider is intentionally simulated because integrating a real payment gateway is outside the scope of this challenge.
+The payment provider is intentionally simulated because integrating a real provider is outside the scope of this challenge.
 
 ---
 
@@ -198,7 +194,7 @@ The payment provider is intentionally simulated because integrating a real payme
 
 ## Backend
 
-- Go 1.24
+- Go 1.25
 - Chi Router
 - SQLite
 - UUID
@@ -210,6 +206,7 @@ The payment provider is intentionally simulated because integrating a real payme
 - Vite
 - Material UI
 - Axios
+- Nginx (Docker)
 
 ---
 
@@ -217,14 +214,29 @@ The payment provider is intentionally simulated because integrating a real payme
 
 ## Requirements
 
-- Go 1.24+
+- Go 1.25+
 - Node.js 22+
 - npm
-- Docker Desktop (optional)
 
 ---
 
 ## Backend
+
+Create the environment configuration:
+
+### Linux / macOS
+
+```bash
+cp .env.example .env
+```
+
+### Windows PowerShell
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Then run:
 
 ```bash
 cd backend
@@ -234,7 +246,7 @@ go mod tidy
 go run ./cmd/api
 ```
 
-API available at:
+Backend available at:
 
 ```
 http://localhost:8080
@@ -258,7 +270,7 @@ npm install
 npm run dev
 ```
 
-Application available at:
+Frontend available at:
 
 ```
 http://localhost:5173
@@ -266,19 +278,39 @@ http://localhost:5173
 
 ---
 
-# Docker
+# Running with Docker
 
-Run the complete application using Docker Compose.
+The entire application can be started with a single command.
 
 ```bash
 docker compose up --build
+```
+
+Application URLs:
+
+Frontend
+
+```
+http://localhost:3000
+```
+
+Backend
+
+```
+http://localhost:8080
+```
+
+Health
+
+```
+http://localhost:8080/api/v1/health
 ```
 
 ---
 
 # API Examples
 
-Example HTTP requests are available in:
+Sample HTTP requests are available in:
 
 ```
 backend/requests/
@@ -292,9 +324,9 @@ Including:
 
 ---
 
-# CSV Sample
+# Sample CSV
 
-The official sample CSV used during development was downloaded on:
+The sample CSV used during development was downloaded on:
 
 **July 30, 2026**
 
@@ -302,39 +334,39 @@ The official sample CSV used during development was downloaded on:
 
 # Design Decisions
 
-The following architectural decisions were made during development:
+Some important architectural decisions:
 
-- Layered architecture (Handler → Service → Repository).
-- SQLite selected to keep the project self-contained.
-- Payment implemented behind a service abstraction to simplify future provider integrations.
-- CSV validation performed independently for each row to maximize successful imports.
-- Reusable React components to improve maintainability.
-- Clear separation between backend and frontend applications.
+- Layered architecture (Handler → Service → Repository)
+- SQLite to keep the project self-contained
+- Payment abstraction through a dedicated service
+- Row-by-row CSV validation
+- Reusable React components
+- Dockerized backend and frontend
+- Persistent SQLite volume when running with Docker
 
 ---
 
 # Future Improvements
 
-With additional development time, the following enhancements would be implemented:
+Given more time, I would implement:
 
 - Authentication & Authorization
 - Pagination
-- Category management
-- Unit tests
-- Integration tests
-- OpenAPI / Swagger documentation
-- Background CSV processing for large files
+- Unit Tests
+- Integration Tests
+- OpenAPI / Swagger
+- Background CSV processing
 - Redis caching
-- CI/CD pipeline
-- Monitoring & Metrics
+- CI/CD Pipeline
+- Metrics & Monitoring
 
 ---
 
 # AI Usage
 
-AI tools were used during development as an engineering assistant to discuss architectural decisions, review code, and accelerate implementation.
+AI tools were used as an engineering assistant to discuss architectural decisions, review code, improve documentation, and accelerate implementation.
 
-All generated code was reviewed, tested, adapted, and integrated before being included in the final solution.
+All generated code was reviewed, adapted, tested, and integrated before being included in the final solution.
 
 ---
 
