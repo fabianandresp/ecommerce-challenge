@@ -1,0 +1,9 @@
+.git
+.gitignore
+.env
+ecommerce.db
+*.db
+*.exe
+requests
+tmp
+coverage.out

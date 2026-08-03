@@ -1,0 +1,11 @@
+name,sku,description,category,price,stock,weight_kg
+Gaming Mouse,TEST-MOUSE-001,Wireless gaming mouse with RGB lighting,Electronics,39.99,20,0.18
+Mechanical Keyboard,TEST-KEY-001,Mechanical keyboard with blue switches,Electronics,79.99,15,0.85
+USB-C Hub,TEST-HUB-001,Seven-port USB-C hub,Electronics,49.50,10,0.25
+Office Chair,TEST-CHAIR-001,Ergonomic office chair,Furniture,199.99,5,14.70
+Standing Desk,TEST-DESK-001,Height-adjustable standing desk,Furniture,399.99,3,32.50
+Invalid Price,TEST-BAD-PRICE,Product with invalid price,Electronics,not-a-price,8,0.30
+Negative Stock,TEST-BAD-STOCK,Product with negative stock,Electronics,25.99,-4,0.40
+Missing Name,TEST-NO-NAME,,Electronics,15.99,7,0.20
+Invalid Weight,TEST-BAD-WEIGHT,Product with invalid weight,Electronics,30.00,6,not-a-weight
+Duplicate SKU,TEST-MOUSE-001,Duplicate product for validation,Electronics,44.99,12,0.22

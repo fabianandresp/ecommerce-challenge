@@ -1,0 +1,95 @@
+@baseUrl = http://localhost:8080/api/v1
+
+### Health Check
+
+GET {{baseUrl}}/health
+
+###
+
+### Create Product
+
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "Mechanical Keyboard",
+  "sku": "KEY-001",
+  "description": "Mechanical keyboard with RGB lighting",
+  "category": "Electronics",
+  "price": 79.99,
+  "stock": 15,
+  "weightKg": 0.85
+}
+
+###
+
+### Get All Products
+
+GET {{baseUrl}}/products
+
+###
+
+### Get Product By ID
+
+GET {{baseUrl}}/products/2
+
+###
+
+### Update Product
+
+PUT {{baseUrl}}/products/1
+Content-Type: application/json
+
+{
+  "name": "Mechanical Keyboard Pro",
+  "sku": "KEY-001",
+  "description": "Mechanical keyboard with RGB lighting and silent switches",
+  "category": "Electronics",
+  "price": 89.99,
+  "stock": 20,
+  "weightKg": 0.9
+}
+
+###
+
+### Delete Product
+
+DELETE {{baseUrl}}/products/1
+
+###
+
+### Search Products By General Query
+
+GET {{baseUrl}}/products?query=keyboard
+
+###
+
+### Search Products By SKU
+
+GET {{baseUrl}}/products?sku=KEY-001
+
+###
+
+### Search Products By Category
+
+GET {{baseUrl}}/products?category=Electronics
+
+###
+
+### Search Products Combining Filters
+
+GET {{baseUrl}}/products?query=mechanical&category=Electronics
+
+###
+
+### Import Products From CSV
+
+POST {{baseUrl}}/products/import HTTP/1.1
+Content-Type: multipart/form-data; boundary=ProductsBoundary
+
+--ProductsBoundary
+Content-Disposition: form-data; name="file"; filename="products.csv"
+Content-Type: text/csv
+
+< ./products.csv
+--ProductsBoundary--
