@@ -1,0 +1,19 @@
+# Backend
+backend/.env
+backend/*.db
+backend/*.sqlite
+backend/ecommerce.db
+backend/*.exe
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
