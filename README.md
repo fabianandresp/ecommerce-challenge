@@ -1,483 +1,343 @@
-# E-Commerce Code Challenge
+# E-Commerce Challenge
 
-This repository contains an e-commerce application created as part of a code challenge.
+Enterprise-grade e-commerce application built with **Go** and **React**.
 
-The goal is to meet the requested requirements while keeping the implementation simple, readable and easy to extend.
+![Go](https://img.shields.io/badge/Go-1.24-00ADD8?logo=go)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)
+![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite)
+![Material UI](https://img.shields.io/badge/MUI-7-007FFF?logo=mui)
 
-## Current Features
+---
 
+## Overview
+
+This project implements an enterprise-style e-commerce application that allows users to:
+
+- Manage products
+- Search products
+- Import products from CSV
+- Purchase products using a simulated payment provider
+
+The project follows a layered architecture to keep responsibilities separated and the codebase maintainable.
+
+---
+
+# Features
+
+## Backend
+
+- REST API built with Go
+- SQLite local database
 - Product CRUD
-- Product search
-- CSV product import
-- Row-level validation during CSV imports
-- Product purchase flow
-- Simulated payment processing
-- Order and order-item persistence
-- Transactional stock updates
-- Local SQLite database
-- Versioned REST API
-- Structured application logs
-- Request identifiers
-- Server timeouts
-- Graceful shutdown
-- Health check endpoint
+- Product Search
+- CSV Product Import
+- Simulated Payment Provider
+- Purchase Workflow
+- Order Creation
+- Inventory Management
+- Request ID Middleware
+- Graceful Shutdown
+- Docker Support
 
-The frontend and Docker configuration are still being implemented.
+## Frontend
 
-## Tech Stack
+- React + Vite
+- Material UI
+- Dashboard
+- Product CRUD
+- Product Search
+- CSV Import
+- Purchase Dialog
+- Responsive Design
 
-### Backend
+---
 
-- Go
-- Chi
-- GORM
-- SQLite
+# Screenshots
 
-### Frontend
+## Dashboard
 
-- JavaScript frontend to be added
+Displays the product summary, search functionality, and product catalog.
 
-### Infrastructure
+![Dashboard](assets/dashboard.png)
 
-- Docker
-- Docker Compose
+---
 
-## Project Structure
+## Create / Edit Product
 
-The backend uses a lightweight layered architecture:
+Create new products or update existing ones.
+
+![Product Form](assets/product-form.png)
+
+---
+
+## Purchase Product
+
+Purchase products through a simulated payment workflow.
+
+![Purchase](assets/purchase.png)
+
+---
+
+## CSV Import
+
+Import products from CSV and receive a complete validation summary.
+
+![CSV Import](assets/import-products.png)
+
+---
+
+# Architecture
+
+The backend follows a layered architecture.
 
 ```text
-HTTP Handler
-    ↓
-Service
-    ↓
+HTTP Request
+      │
+      ▼
+ Handler
+      │
+      ▼
+ Service
+      │
+      ▼
 Repository
-    ↓
-Database
+      │
+      ▼
+ SQLite
 ```
 
-The project is organized by feature instead of grouping all handlers, services and repositories into global folders.
+Each module is organized into:
 
-Current backend structure:
+- Handler
+- Service
+- Repository
+- DTO
+- Mapper
+- Validator
+- Model
+
+This separation improves maintainability, readability, and testability.
+
+---
+
+# Project Structure
 
 ```text
-backend/
-├── cmd/
-│   └── api/
-├── internal/
-│   ├── health/
-│   ├── importer/
-│   │   └── productcsv/
-│   ├── order/
-│   ├── payment/
-│   ├── product/
-│   ├── router/
-│   └── shared/
-│       ├── config/
-│       ├── database/
-│       ├── httpx/
-│       ├── logger/
-│       └── middleware/
-└── requests/
+ecommerce-challenge/
+│
+├── backend/
+│   ├── cmd/
+│   ├── internal/
+│   │   ├── importer/
+│   │   ├── order/
+│   │   ├── payment/
+│   │   ├── product/
+│   │   └── shared/
+│   └── requests/
+│
+├── frontend/
+│   ├── src/
+│   │   ├── api/
+│   │   ├── components/
+│   │   ├── layouts/
+│   │   ├── pages/
+│   │   └── styles/
+│
+├── assets/
+│
+├── docker-compose.yml
+│
+└── README.md
 ```
 
-## Approach
+---
 
-The application was developed incrementally.
+# CSV Import
 
-The first step was to create a small API foundation with configuration, routing and a health endpoint. After that, SQLite and GORM were added, followed by the Product domain, product search, CSV import and the purchase flow.
+Expected CSV columns:
 
-Business logic is kept inside services, while handlers are responsible for HTTP concerns and repositories are responsible for persistence.
+| Column | Type |
+|----------|------|
+| name | string |
+| sku | string |
+| description | string |
+| category | string |
+| price | decimal |
+| stock | integer |
+| weight_kg | decimal |
 
-This approach keeps the implementation structured without introducing unnecessary complexity for the size of the challenge.
+Each row is validated independently.
 
-## Decisions
+A validation error in one row **does not** stop the import process.
 
-### Go
+The API returns:
 
-Go was selected because it is the backend language I am most comfortable with and it allows the API to remain lightweight and easy to run.
-
-### Chi
-
-Chi was selected as the HTTP router because it works directly with Go's standard `net/http` package and provides simple route grouping and middleware support.
-
-Gorilla Mux was also considered, but Chi was preferred for this new project because of its lightweight and idiomatic API.
-
-### SQLite
-
-SQLite was selected because the challenge requires a local database and it avoids requiring a separate database installation.
-
-For a production environment, PostgreSQL would be a likely alternative.
-
-### GORM
-
-GORM was used to reduce persistence boilerplate and keep the repository implementations simple.
-
-Using the standard `database/sql` package was considered, but it would require more query and mapping code for the scope of this challenge.
-
-### Lightweight Layered Architecture
-
-The backend uses handlers, services and repositories.
-
-Handlers manage HTTP input and output. Services contain application rules. Repositories manage database operations.
-
-A traditional MVC structure was considered, but the layered structure makes the business logic easier to isolate and test.
-
-A full Clean Architecture implementation was also considered, but it would add unnecessary abstractions for this project's current size.
-
-### Feature-Based Organization
-
-The code is grouped by feature, such as `product`, `order` and `productcsv`.
-
-This keeps related handlers, services, models and repositories close together instead of spreading each feature across global folders.
-
-### Prices
-
-Product and order prices are stored as integer cents in the database.
-
-The API accepts and returns decimal prices, but values are converted before persistence.
-
-This avoids common floating-point precision issues when working with money.
-
-### Product Search
-
-Product search uses optional query parameters on the product listing endpoint.
-
-Examples include general text search, SKU filtering and category filtering.
-
-A separate `/search` endpoint was considered, but filtering through `GET /products` keeps the API simpler.
-
-### CSV Import
-
-CSV imports use partial processing.
-
-Valid rows are imported while invalid rows are reported individually. One invalid row does not reject the complete file.
-
-The response includes:
-
-- Total processed rows
-- Imported rows
+- Total rows processed
+- Successfully imported rows
 - Failed rows
-- Row number
-- SKU
-- Invalid field
-- Error message
+- Validation errors by row
 
-The importer is separated from the Product HTTP handler and reuses the Product service.
+---
 
-This means manual product creation and CSV imports use the same validation and duplicate SKU rules.
+# Purchase Flow
 
-A fully transactional import was considered, but partial processing was selected because it provides more useful feedback and preserves valid records.
+The purchase process performs the following operations:
 
-### Duplicate SKUs
+1. Validate product existence
+2. Validate stock availability
+3. Simulate payment
+4. Create order
+5. Update inventory
+6. Return purchase confirmation
 
-SKU values are unique.
+The payment provider is intentionally simulated because integrating a real payment gateway is outside the scope of this challenge.
 
-During CSV imports, duplicate products are reported and skipped instead of updating existing products automatically.
+---
 
-An upsert strategy was considered, but explicit creation was selected to avoid accidentally overwriting existing product information.
+# Technologies
 
-### Purchase Processing
+## Backend
 
-A purchase creates an order, stores its order item and reduces the product stock.
+- Go 1.24
+- Chi Router
+- SQLite
+- UUID
+- Docker
 
-The stock update and order creation run inside a database transaction so they either complete together or are rolled back together.
+## Frontend
 
-The stock update includes a conditional inventory check to prevent the resulting stock from becoming negative when concurrent requests attempt to purchase the same product.
+- React
+- Vite
+- Material UI
+- Axios
 
-### Simulated Payment
+---
 
-Payment processing is represented by a service interface even though the current implementation always approves the payment.
+# Running Locally
 
-This keeps the order flow independent from the payment implementation and allows a real payment provider to replace the simulated service later.
+## Requirements
 
-### Historical Order Data
+- Go 1.24+
+- Node.js 22+
+- npm
+- Docker Desktop (optional)
 
-Order items store a copy of the product name, SKU and unit price at the time of purchase.
+---
 
-This preserves historical order information if the original product is renamed or its price changes later.
-
-### Structured Logging
-
-The application uses Go's standard `log/slog` package.
-
-Development logs use a readable text format, while non-development environments use structured JSON logs.
-
-A third-party logging library was considered, but `slog` was sufficient for this project and avoids adding another dependency.
-
-### Request Identification
-
-Each HTTP request receives a unique request ID.
-
-The identifier is returned through the `X-Request-ID` response header, making it easier to correlate client errors with server activity.
-
-### Server Timeouts
-
-The HTTP server defines read-header, read, write and idle timeouts.
-
-This provides safer defaults than using `http.ListenAndServe` directly without server configuration.
-
-### Graceful Shutdown
-
-The API listens for operating-system termination signals and attempts to complete active requests before shutting down.
-
-A shutdown timeout is used so the process does not wait indefinitely.
-
-## Example CSV
-
-The example CSV provided for the challenge was downloaded on:
-
-```text
-2026-07-30
-```
-
-Expected CSV structure:
-
-```csv
-name,sku,description,category,price,stock,weight_kg
-```
-
-Example:
-
-```csv
-Wireless Mouse,WM-001,Ergonomic wireless mouse,Electronics,29.99,25,0.18
-USB-C Hub,HUB-001,Seven port USB-C hub,Electronics,49.99,12,0.25
-```
-
-## Backend Requirements
-
-- Go installed
-- GCC available when running SQLite locally on Windows
-- CGO enabled
-
-On Windows, verify:
-
-```powershell
-gcc --version
-go env CGO_ENABLED
-```
-
-If CGO is disabled:
-
-```powershell
-go env -w CGO_ENABLED=1
-```
-
-## Environment Variables
-
-Create a `.env` file inside the `backend` directory:
-
-```env
-APP_NAME=ecommerce-challenge
-APP_VERSION=1.0.0
-ENVIRONMENT=development
-PORT=8080
-DATABASE_PATH=./ecommerce.db
-```
-
-## Run the Backend Locally
-
-Open a terminal inside the `backend` directory:
+## Backend
 
 ```bash
+cd backend
+
 go mod tidy
+
 go run ./cmd/api
 ```
 
-On Windows PowerShell:
+API available at:
 
-```powershell
-go mod tidy
-go run .\cmd\api
+```
+http://localhost:8080
 ```
 
-The API runs by default at:
+Health endpoint:
 
-```text
-http://localhost:8080/api/v1
 ```
-
-## Health Check
-
-```http
 GET /api/v1/health
 ```
 
-Example response:
+---
 
-```json
-{
-  "status": "UP",
-  "service": "ecommerce-challenge",
-  "version": "1.0.0",
-  "environment": "development",
-  "time": "2026-08-03T00:40:00Z"
-}
+## Frontend
+
+```bash
+cd frontend
+
+npm install
+
+npm run dev
 ```
 
-## API Endpoints
+Application available at:
 
-### Products
-
-```http
-GET    /api/v1/products
-GET    /api/v1/products/{id}
-POST   /api/v1/products
-PUT    /api/v1/products/{id}
-DELETE /api/v1/products/{id}
+```
+http://localhost:5173
 ```
 
-### Product Search
+---
 
-```http
-GET /api/v1/products?query=keyboard
-GET /api/v1/products?sku=KEY-001
-GET /api/v1/products?category=Electronics
-GET /api/v1/products?query=mechanical&category=Electronics
+# Docker
+
+Run the complete application using Docker Compose.
+
+```bash
+docker compose up --build
 ```
 
-### CSV Import
+---
 
-```http
-POST /api/v1/products/import
+# API Examples
+
+Example HTTP requests are available in:
+
+```
+backend/requests/
 ```
 
-The request must use `multipart/form-data` with a field named:
+Including:
 
-```text
-file
-```
+- api.http
+- product.http
+- order.http
 
-Example response:
+---
 
-```json
-{
-  "success": true,
-  "totalRows": 95,
-  "imported": 84,
-  "failed": 11,
-  "errors": [
-    {
-      "row": 4,
-      "sku": "WM-042",
-      "field": "price",
-      "message": "price must be a valid decimal"
-    }
-  ]
-}
-```
+# CSV Sample
 
-### Orders
+The official sample CSV used during development was downloaded on:
 
-```http
-POST /api/v1/orders
-GET  /api/v1/orders/{id}
-```
+**July 30, 2026**
 
-Create order request:
+---
 
-```json
-{
-  "productId": 1,
-  "quantity": 2
-}
-```
+# Design Decisions
 
-Example response:
+The following architectural decisions were made during development:
 
-```json
-{
-  "id": 1,
-  "status": "paid",
-  "total": 59.98,
-  "paymentTransactionId": "PAY-123456789",
-  "items": [
-    {
-      "id": 1,
-      "productId": 1,
-      "productName": "Wireless Mouse",
-      "productSku": "WM-001",
-      "quantity": 2,
-      "unitPrice": 29.99,
-      "total": 59.98
-    }
-  ],
-  "createdAt": "2026-08-03T00:35:00Z"
-}
-```
+- Layered architecture (Handler → Service → Repository).
+- SQLite selected to keep the project self-contained.
+- Payment implemented behind a service abstraction to simplify future provider integrations.
+- CSV validation performed independently for each row to maximize successful imports.
+- Reusable React components to improve maintainability.
+- Clear separation between backend and frontend applications.
 
-## Testing Requests
+---
 
-The `backend/requests` directory contains `.http` files that can be executed using the REST Client extension for Visual Studio Code.
+# Future Improvements
 
-Example files:
+With additional development time, the following enhancements would be implemented:
 
-```text
-requests/
-├── health.http
-├── product.http
-├── import.http
-├── order.http
-└── products.csv
-```
-
-Open one of the `.http` files and select `Send Request` above the request you want to execute.
-
-## Error Format
-
-API errors use a consistent structure:
-
-```json
-{
-  "error": {
-    "code": "PRODUCT_NOT_FOUND",
-    "message": "product not found"
-  }
-}
-```
-
-Examples of error codes:
-
-```text
-INVALID_REQUEST_BODY
-VALIDATION_ERROR
-PRODUCT_NOT_FOUND
-SKU_ALREADY_EXISTS
-INVALID_CSV
-INSUFFICIENT_STOCK
-PAYMENT_REJECTED
-ORDER_NOT_FOUND
-INTERNAL_ERROR
-```
-
-## Alternatives Considered
-
-- PostgreSQL instead of SQLite
-- Standard `database/sql` instead of GORM
-- Gorilla Mux instead of Chi
-- Traditional MVC instead of a lightweight layered architecture
-- Full Clean Architecture instead of the simplified current structure
-- Separate search endpoint instead of product query parameters
-- Transactional CSV import instead of partial processing
-- Updating existing products during import instead of rejecting duplicate SKUs
-- Third-party logger instead of `log/slog`
-- Direct payment implementation instead of a payment service interface
-
-## Future Improvements
-
-Possible improvements outside the current challenge scope:
-
-- Authentication and authorization
-- Pagination and sorting
-- Multiple products per purchase request
-- Inventory reservation
-- Product images
-- Audit history
-- OpenAPI or Swagger documentation
+- Authentication & Authorization
+- Pagination
+- Category management
 - Unit tests
 - Integration tests
+- OpenAPI / Swagger documentation
+- Background CSV processing for large files
+- Redis caching
 - CI/CD pipeline
-- PostgreSQL support
-- Real payment provider integration
-- More advanced product categories
-- Rate limiting
+- Monitoring & Metrics
+
+---
+
+# AI Usage
+
+AI tools were used during development as an engineering assistant to discuss architectural decisions, review code, and accelerate implementation.
+
+All generated code was reviewed, tested, adapted, and integrated before being included in the final solution.
+
+---
+
+# Author
+
+**Fabián Andrés Pimiento Díaz**
